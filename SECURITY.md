@@ -2,10 +2,10 @@
 
 ## Reporting a Vulnerability
 
-We take the security of Nexusyn Engine seriously. If you discover a vulnerability,
+We take the security of chronomem seriously. If you discover a vulnerability,
 please report it privately so we can address it before public disclosure.
 
-**Email:** security@nexusyn.ai
+**Email:** nitinprajwalr@gmail.com
 
 Please include:
 - A description of the issue and potential impact
@@ -16,5 +16,4 @@ We will acknowledge your report within 48 hours and provide updates as we invest
 
 ## Scope
 
-This policy applies to the open-source repository (`github.com/nexusyn/engine`).
-For security issues regarding the hosted service, contact security@nexusyn.ai.
+This policy applies to the open-source repository (`github.com/nitinprajwal/chronomem`).

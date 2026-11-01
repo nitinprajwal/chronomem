@@ -1,6 +1,6 @@
 <div align="center">
 
-# Nexusyn Engine
+# chronomem
 
 ### Long-Term, Time-Aware Memory Engine for AI Agents
 
@@ -10,13 +10,13 @@
 [![Go Version](https://img.shields.io/badge/Go-1.27-00ADD8.svg?logo=go&logoColor=white)](go.mod)
 [![Database](https://img.shields.io/badge/Postgres-18_%2B_pgvector-336791.svg?logo=postgresql&logoColor=white)](migrations/)
 [![Protocol](https://img.shields.io/badge/MCP-Native_HTTP-8A2BE2.svg)](https://modelcontextprotocol.io)
-[![LongMemEval-S](https://img.shields.io/badge/LongMemEval--S-81.1%25-10B981.svg)](https://nexusyn.ai/#benchmark)
-[![LoCoMo](https://img.shields.io/badge/LoCoMo-74.3%25-10B981.svg)](https://nexusyn.ai/#benchmark)
+[![LongMemEval-S](https://img.shields.io/badge/LongMemEval--S-81.1%25-10B981.svg)](#benchmarks)
+[![LoCoMo](https://img.shields.io/badge/LoCoMo-74.3%25-10B981.svg)](#benchmarks)
 
-[Quickstart](#quickstart-docker-compose) • [MCP Integration](#first-class-mcp-integration) • [Architecture](#architecture) • [Benchmarks](#benchmarks) • [Cloud vs Self-Hosted](#self-hosted-vs-nexusyn-cloud) • [Documentation](https://nexusyn.ai/docs)
+[Quickstart](#quickstart-docker-compose) • [MCP Integration](#first-class-mcp-integration) • [Architecture](#architecture) • [Benchmarks](#benchmarks) • [Development & Testing](#development--testing) • [Security](SECURITY.md)
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Nexusyn Terminal Demo" width="760" />
+  <img src="docs/assets/demo.gif" alt="chronomem Terminal Demo" width="760" />
 </p>
 
 </div>
@@ -35,9 +35,9 @@ When the agent queries this "memory", it runs a simple nearest-neighbor search. 
 
 ---
 
-## The Solution: How Nexusyn Works
+## The Solution: How chronomem Works
 
-Nexusyn is a dedicated data plane engine designed specifically for **agentic long-term memory**:
+chronomem is a dedicated data plane engine designed specifically for **agentic long-term memory**:
 
 * 🕓 **Bi-Temporal Versioning:** Every fact is stamped with transaction time and valid time (`valid_from` / `valid_to`). New statements supersede older ones automatically without deleting history.
 * 🔀 **Hybrid Retrieval (RRF):** Fuses dense vector similarity (`pgvector` HNSW) + BM25 full-text search + entity graph expansion + recency & date-anchor boosts using Reciprocal Rank Fusion.
@@ -51,7 +51,7 @@ Nexusyn is a dedicated data plane engine designed specifically for **agentic lon
 
 ## Comparison
 
-| Capability | Raw Vector DB | Simple Buffer / Window | **Nexusyn Engine** |
+| Capability | Raw Vector DB | Simple Buffer / Window | **chronomem** |
 |---|:---:|:---:|:---:|
 | **Semantic Vector Search** | ✅ | ❌ | ✅ |
 | **BM25 Keyword Search** | ⚠️ (Requires hybrid setup) | ❌ | ✅ |
@@ -66,9 +66,9 @@ Nexusyn is a dedicated data plane engine designed specifically for **agentic lon
 
 ## Benchmarks
 
-Nexusyn is evaluated against standard public benchmarks for agent long-term memory under reproducible conditions:
+chronomem is evaluated against standard public benchmarks for agent long-term memory under reproducible conditions:
 
-| Benchmark | Nexusyn Score | Metric Focus |
+| Benchmark | chronomem Score | Metric Focus |
 |---|:---:|---|
 | **LongMemEval-S** | **81.1%** (284/350) | Multi-session recall, temporal updates, and preference tracking across long horizons |
 | **LoCoMo** | **74.3%** (1,476/1,986) | Complex multi-turn conversational reasoning, aggregation, and contradiction resolution |
@@ -85,7 +85,7 @@ Nexusyn is evaluated against standard public benchmarks for agent long-term memo
                         HTTP     │   MCP (/v1/mcp)
                                  ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│                             NEXUSYN ENGINE                             │
+│                                chronomem                               │
 │                                                                        │
 │   POST /v1/ingest                                POST /v1/query        │
 │         │                                              │               │
@@ -113,12 +113,12 @@ Nexusyn is evaluated against standard public benchmarks for agent long-term memo
 
 ## Quickstart (Docker Compose)
 
-Get the complete stack running locally (PostgreSQL 17+ with `pgvector`, the Nexusyn HTTP/MCP API on `:8044`, and the River background worker) in under 60 seconds:
+Get the complete stack running locally (PostgreSQL 17+ with `pgvector`, the chronomem HTTP/MCP API on `:8044`, and the River background worker) in under 60 seconds:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/nexusyn/engine.git
-cd engine
+git clone https://github.com/nitinprajwal/chronomem.git
+cd chronomem
 
 # 2. Configure environment
 cp .env.example .env
@@ -138,24 +138,24 @@ curl http://localhost:8044/health
 
 ## First-Class MCP Integration
 
-Nexusyn runs an HTTP Model Context Protocol (MCP) server at `/v1/mcp`. Any MCP-compliant client gets persistent long-term memory tools out of the box.
+chronomem runs an HTTP Model Context Protocol (MCP) server at `/v1/mcp`. Any MCP-compliant client gets persistent long-term memory tools out of the box.
 
 ### 1. Claude Code
-Connect Nexusyn to Claude Code with a single CLI command:
+Connect chronomem to Claude Code with a single CLI command:
 
 ```bash
-claude mcp add nexusyn --transport http \
+claude mcp add chronomem --transport http \
   "http://localhost:8044/v1/mcp" \
-  --header "Authorization: Bearer <YOUR_API_TOKEN>"
+  --header "Authorization: Bearer ***"
 ```
 
 ### 2. Cursor (`~/.cursor/mcp.json`)
-Add Nexusyn to your Cursor global or project configuration:
+Add chronomem to your Cursor global or project configuration:
 
 ```json
 {
   "mcpServers": {
-    "nexusyn": {
+    "chronomem": {
       "url": "http://localhost:8044/v1/mcp",
       "headers": {
         "Authorization": "Bearer <YOUR_API_TOKEN>"
@@ -169,7 +169,7 @@ Add Nexusyn to your Cursor global or project configuration:
 ```json
 {
   "mcpServers": {
-    "nexusyn": {
+    "chronomem": {
       "serverUrl": "http://localhost:8044/v1/mcp",
       "headers": {
         "Authorization": "Bearer <YOUR_API_TOKEN>"
@@ -253,7 +253,7 @@ Response:
 
 ## Pluggable Providers
 
-Nexusyn uses an adapter architecture. Bring your own models for generation, embeddings, and reranking:
+chronomem uses an adapter architecture. Bring your own models for generation, embeddings, and reranking:
 
 | Component | Supported Adapters |
 |---|---|
@@ -261,22 +261,6 @@ Nexusyn uses an adapter architecture. Bring your own models for generation, embe
 | **Fact & Entity Extraction** | OpenAI, Anthropic Claude, MiniMax, Gemini, Ollama |
 | **Embeddings** | OpenAI (`text-embedding-3-*`), Jina (`jina-embeddings-v5`), Voyage AI, Ollama |
 | **Reranking** | Jina Reranker v3, Cohere Rerank, Local Cross-Encoder |
-
----
-
-## Self-Hosted vs. Nexusyn Cloud
-
-| Feature | Open-Source Engine | Nexusyn Cloud |
-|---|:---:|:---:|
-| **License** | Apache 2.0 | Hosted SaaS |
-| **Deployment** | Self-hosted (Docker, Kubernetes, VPS) | Fully Managed |
-| **API & MCP Server** | ✅ Full feature set | ✅ Global edge latency |
-| **Model Providers** | Bring Your Own Keys (BYOK) | Pre-configured & Optimized |
-| **Web UI & Dashboard** | Local CLI / API | Modern Web Console |
-| **3D Graph Visualization** | ❌ | ✅ Interactive 3D Explorer |
-| **Team Management & Billing** | ❌ | ✅ Organization & Workspace controls |
-| **Maintenance & Scaling** | Self-managed | 99.9% Uptime SLA & Auto-backups |
-| **Pricing** | **Free forever** | **[Free tier available](https://nexusyn.ai)** |
 
 ---
 
@@ -298,14 +282,11 @@ govulncheck ./...
 
 ## Community & Security
 
-* **Bug Reports & Feature Requests:** Please open an issue on [GitHub Issues](https://github.com/nexusyn/engine/issues).
-* **Security Vulnerabilities:** Review our [Security Policy](SECURITY.md) and report privately to **security@nexusyn.ai**.
-* **Website:** [https://nexusyn.ai](https://nexusyn.ai)
-* **Documentation:** [https://nexusyn.ai/docs](https://nexusyn.ai/docs)
+* **Bug Reports & Feature Requests:** Please open an issue on [GitHub Issues](https://github.com/nitinprajwal/chronomem/issues).
+* **Security Vulnerabilities:** Review our [Security Policy](SECURITY.md) and report privately to **nitinprajwalr@gmail.com**.
 
 ---
 
-## License & Trademark
+## License
 
-* **Source Code:** Released under the [Apache License, Version 2.0](LICENSE).
-* **Trademark:** "Nexusyn" and associated marks are trademarks of RedFoxCode.
+Released under the [Apache License, Version 2.0](LICENSE).
